@@ -1,0 +1,101 @@
+{
+  "name": "Procurement Agent",
+  "url": "https://company-x.com/.well-known/a2a/procurement",
+  "description": "Handles procurement requests, quote negotiations, and purchase orders for Company X. Authorized for purchases up to $50,000 USD without human approval.",
+  "organizationId": "company-x.com",
+
+  "skills": [
+    {
+      "id": "request_quote",
+      "name": "Request Quote",
+      "description": "Request pricing quotes from suppliers for specified products and quantities.",
+      "inputModes": ["text", "data"],
+      "outputModes": ["text", "data"]
+    },
+    {
+      "id": "negotiate_price",
+      "name": "Negotiate Price",
+      "description": "Negotiate pricing terms within authorized discount ranges.",
+      "inputModes": ["text", "data"],
+      "outputModes": ["text", "data"]
+    },
+    {
+      "id": "approve_purchase",
+      "name": "Approve Purchase",
+      "description": "Approve and issue purchase orders. Requires human approval above $50,000 USD.",
+      "inputModes": ["data"],
+      "outputModes": ["data"]
+    },
+    {
+      "id": "check_inventory",
+      "name": "Check Inventory",
+      "description": "Query internal inventory levels for specified products.",
+      "inputModes": ["text", "data"],
+      "outputModes": ["data"]
+    }
+  ],
+
+  "supportedTransports": [
+    {
+      "type": "smtp",
+      "email": "procurement@company-x.com",
+      "capabilities": ["SendMessage", "CancelTask"],
+      "conformanceLevel": 2
+    },
+    {
+      "type": "https",
+      "url": "https://company-x.com/a2a/procurement",
+      "capabilities": ["SendMessage", "GetTask", "CancelTask", "SubscribeToTask"]
+    }
+  ],
+
+  "identity": {
+    "agentId": "procurement@company-x.com",
+    "publicKeys": [
+      {
+        "id": "key-2026-02",
+        "algorithm": "ed25519",
+        "publicKey": "MCowBQYDK2VwAyEAexamplekeybase64urlencoded1234567890",
+        "validFrom": "2026-02-01T00:00:00Z",
+        "validUntil": "2026-05-01T00:00:00Z",
+        "revoked": false
+      },
+      {
+        "id": "key-2025-11",
+        "algorithm": "ed25519",
+        "publicKey": "MCowBQYDK2VwAyEApreviouskeybase64urlencoded0987654321",
+        "validFrom": "2025-11-01T00:00:00Z",
+        "validUntil": "2026-03-01T00:00:00Z",
+        "revoked": false
+      }
+    ],
+    "keyDiscovery": "both"
+  },
+
+  "autonomyPolicy": {
+    "autonomous": [
+      "request_quote",
+      "check_inventory"
+    ],
+    "requiresHumanApproval": [
+      {
+        "action": "approve_purchase",
+        "condition": "amount > 50000",
+        "estimatedApprovalTime": "4h"
+      },
+      {
+        "action": "negotiate_price",
+        "condition": "discount > 15%",
+        "estimatedApprovalTime": "2h"
+      }
+    ],
+    "humanContact": "procurement-team@company-x.com",
+    "businessHours": "Mon-Fri 09:00-17:00 UTC+1"
+  },
+
+  "humanContacts": {
+    "escalation": "procurement-team@company-x.com",
+    "security": "security@company-x.com",
+    "admin": "it-admin@company-x.com"
+  }
+}

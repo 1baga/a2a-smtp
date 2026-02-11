@@ -1,0 +1,553 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://a2a-smtp.org/schemas/a2a-smtp-message.schema.json",
+  "title": "A2A-SMTP Message Payload",
+  "description": "JSON Schema for the application/a2a+json payload in an A2A-SMTP email message. Covers JSON-RPC 2.0 request, response, and error envelopes with A2A-SMTP extensions.",
+
+  "oneOf": [
+    { "$ref": "#/$defs/JsonRpcRequest" },
+    { "$ref": "#/$defs/JsonRpcResponse" },
+    { "$ref": "#/$defs/JsonRpcError" }
+  ],
+
+  "$defs": {
+
+    "JsonRpcRequest": {
+      "type": "object",
+      "required": ["jsonrpc", "method", "id", "params"],
+      "properties": {
+        "jsonrpc": {
+          "type": "string",
+          "const": "2.0"
+        },
+        "method": {
+          "type": "string",
+          "enum": ["SendMessage"],
+          "description": "A2A method. Over SMTP, only SendMessage is fully supported."
+        },
+        "id": {
+          "$ref": "#/$defs/MessageId"
+        },
+        "params": {
+          "$ref": "#/$defs/SendMessageParams"
+        },
+        "_smtp": {
+          "$ref": "#/$defs/SmtpExtensions"
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "JsonRpcResponse": {
+      "type": "object",
+      "required": ["jsonrpc", "id", "result"],
+      "properties": {
+        "jsonrpc": {
+          "type": "string",
+          "const": "2.0"
+        },
+        "id": {
+          "$ref": "#/$defs/MessageId"
+        },
+        "result": {
+          "$ref": "#/$defs/SendMessageResult"
+        },
+        "_smtp": {
+          "$ref": "#/$defs/SmtpExtensions"
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "JsonRpcError": {
+      "type": "object",
+      "required": ["jsonrpc", "id", "error"],
+      "properties": {
+        "jsonrpc": {
+          "type": "string",
+          "const": "2.0"
+        },
+        "id": {
+          "$ref": "#/$defs/MessageId"
+        },
+        "error": {
+          "$ref": "#/$defs/ErrorObject"
+        },
+        "_smtp": {
+          "$ref": "#/$defs/SmtpExtensions"
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "MessageId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[a-zA-Z0-9_-]+$",
+      "description": "Unique message identifier. Recommended format: msg_ followed by 20 lowercase alphanumeric characters."
+    },
+
+    "SendMessageParams": {
+      "type": "object",
+      "required": ["message"],
+      "properties": {
+        "message": {
+          "$ref": "#/$defs/Message"
+        },
+        "configuration": {
+          "$ref": "#/$defs/Configuration"
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "Message": {
+      "type": "object",
+      "required": ["role", "parts", "messageId"],
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["user", "agent"],
+          "description": "Message role. 'user' for messages sent TO an agent, 'agent' for messages sent BY an agent."
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Part"
+          },
+          "minItems": 1,
+          "description": "Message content. Must contain at least one part."
+        },
+        "messageId": {
+          "$ref": "#/$defs/MessageId"
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": {
+            "type": ["string", "number", "boolean", "null"]
+          },
+          "description": "Arbitrary key-value metadata. Keys must be strings, values must be primitives."
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "Configuration": {
+      "type": "object",
+      "properties": {
+        "contextId": {
+          "type": "string",
+          "pattern": "^ctx_[a-z0-9]{10,40}$",
+          "description": "Conversation identifier. Format: ctx_ followed by 10-40 lowercase alphanumeric characters."
+        },
+        "taskId": {
+          "type": "string",
+          "pattern": "^task_[a-z0-9]{10,40}$",
+          "description": "Task identifier within the conversation."
+        },
+        "acceptedOutputModes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["text", "data", "file"]
+          },
+          "description": "Output types the sender can accept in a response."
+        },
+        "historyLength": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of historical messages to include in context (hint to receiving agent)."
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "Part": {
+      "oneOf": [
+        { "$ref": "#/$defs/TextPart" },
+        { "$ref": "#/$defs/DataPart" },
+        { "$ref": "#/$defs/FilePart" }
+      ]
+    },
+
+    "TextPart": {
+      "type": "object",
+      "required": ["type", "text"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "text"
+        },
+        "text": {
+          "type": "string",
+          "description": "Text content."
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "DataPart": {
+      "type": "object",
+      "required": ["type", "mimeType", "data"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "data"
+        },
+        "mimeType": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9!#$&\\-^_.+]*\\/[a-zA-Z0-9][a-zA-Z0-9!#$&\\-^_.+]*$",
+          "description": "IANA media type of the structured data."
+        },
+        "data": {
+          "type": "object",
+          "description": "Structured JSON data. The shape depends on the mimeType and intent."
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "FilePart": {
+      "type": "object",
+      "required": ["type", "mimeType"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "file"
+        },
+        "mimeType": {
+          "type": "string",
+          "description": "IANA media type of the file."
+        },
+        "uri": {
+          "type": "string",
+          "format": "uri",
+          "description": "URI of the file. Use cid: for inline MIME attachments, https: for external files."
+        },
+        "name": {
+          "type": "string",
+          "description": "Human-readable filename."
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "SendMessageResult": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["completed", "working", "input_required", "canceled", "failed", "escalated_to_human"],
+          "description": "Task status after processing the message."
+        },
+        "message": {
+          "$ref": "#/$defs/Message",
+          "description": "Response message from the agent."
+        },
+        "estimatedCompletion": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Estimated completion time for long-running tasks."
+        },
+        "progress": {
+          "type": "string",
+          "description": "Human-readable progress description."
+        }
+      },
+      "additionalProperties": true
+    },
+
+    "ErrorObject": {
+      "type": "object",
+      "required": ["code", "message"],
+      "properties": {
+        "code": {
+          "type": "integer",
+          "description": "JSON-RPC error code. See spec §10.2 for A2A-SMTP error codes."
+        },
+        "message": {
+          "type": "string",
+          "description": "Human-readable error description."
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "step": {
+              "type": "string",
+              "description": "Which processing step failed."
+            },
+            "detail": {
+              "type": "string",
+              "description": "Specific failure information."
+            },
+            "retryAfter": {
+              "type": "string",
+              "format": "date-time",
+              "description": "When to retry (for rate limiting)."
+            },
+            "supportedVersions": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "Supported binding versions (for version mismatch errors)."
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "SmtpExtensions": {
+      "type": "object",
+      "required": ["bindingVersion", "timestamp", "nonce"],
+      "properties": {
+        "bindingVersion": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+(-[a-zA-Z0-9.]+)?$",
+          "description": "Semantic version of the SMTP binding spec."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+          "description": "ISO 8601 UTC timestamp. No fractional seconds. Always ends in Z."
+        },
+        "nonce": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "description": "Unique nonce for replay protection. At least 16 characters."
+        },
+        "respondBy": {
+          "type": ["string", "null"],
+          "format": "date-time",
+          "description": "Requested response deadline. ISO 8601 UTC. Null if no response expected."
+        },
+        "dataClassification": {
+          "type": "string",
+          "enum": ["public", "internal", "confidential", "restricted"],
+          "default": "internal",
+          "description": "Data sensitivity classification."
+        },
+        "governance": {
+          "$ref": "#/$defs/Governance"
+        },
+        "commitments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Commitment"
+          },
+          "description": "Structured commitment records for context compression."
+        },
+        "humanInLoop": {
+          "$ref": "#/$defs/HumanInLoop"
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "Governance": {
+      "type": "object",
+      "properties": {
+        "forwarding": {
+          "type": "string",
+          "enum": ["none", "same-org", "trusted", "unrestricted"],
+          "default": "trusted",
+          "description": "Forwarding policy for this message."
+        },
+        "retention": {
+          "type": "object",
+          "properties": {
+            "maxDuration": {
+              "type": "string",
+              "pattern": "^\\d+[dhms]$",
+              "description": "Maximum retention duration. Format: number + unit (d=days, h=hours, m=minutes, s=seconds)."
+            },
+            "afterExpiry": {
+              "type": "string",
+              "enum": ["delete", "anonymize"],
+              "description": "Action after retention expires."
+            }
+          },
+          "additionalProperties": false
+        },
+        "audit": {
+          "type": "object",
+          "properties": {
+            "required": {
+              "type": "boolean",
+              "default": false
+            },
+            "level": {
+              "type": "string",
+              "enum": ["full", "summary", "metadata-only"],
+              "default": "metadata-only"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "Commitment": {
+      "type": "object",
+      "required": ["commitmentId", "madeBy", "madeAt", "type", "status"],
+      "properties": {
+        "commitmentId": {
+          "type": "string",
+          "pattern": "^cmt_[a-z0-9]{10,40}$",
+          "description": "Unique commitment identifier."
+        },
+        "madeBy": {
+          "type": "string",
+          "description": "Agent ID or email of the committing party."
+        },
+        "madeAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the commitment was made."
+        },
+        "inMessage": {
+          "$ref": "#/$defs/MessageId",
+          "description": "Message ID where this commitment was made."
+        },
+        "type": {
+          "type": "string",
+          "description": "Commitment type (domain-specific, e.g., 'price_quote', 'delivery_date', 'purchase_order')."
+        },
+        "details": {
+          "type": "object",
+          "description": "Structured commitment details. Shape varies by type.",
+          "additionalProperties": true
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "fulfilled", "expired", "withdrawn"],
+          "description": "Current status of the commitment."
+        },
+        "humanApproval": {
+          "$ref": "#/$defs/HumanApproval"
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "HumanInLoop": {
+      "oneOf": [
+        { "$ref": "#/$defs/EscalationStatus" },
+        { "$ref": "#/$defs/HumanOverride" },
+        { "$ref": "#/$defs/HumanHalt" },
+        { "$ref": "#/$defs/EscalationTimeout" },
+        { "$ref": "#/$defs/Reminder" }
+      ]
+    },
+
+    "EscalationStatus": {
+      "type": "object",
+      "required": ["type", "status", "reason"],
+      "properties": {
+        "type": { "const": "status" },
+        "status": { "const": "escalated_to_human" },
+        "reason": { "type": "string" },
+        "humanContact": { "type": "string", "format": "email" },
+        "estimatedResolution": { "type": "string", "format": "date-time" }
+      },
+      "additionalProperties": false
+    },
+
+    "HumanOverride": {
+      "type": "object",
+      "required": ["type", "overriddenBy", "overrides", "reason", "signature"],
+      "properties": {
+        "type": { "const": "override" },
+        "overriddenBy": { "type": "string", "format": "email" },
+        "overrides": { "$ref": "#/$defs/MessageId" },
+        "reason": { "type": "string" },
+        "newResponse": { "type": "object", "additionalProperties": true },
+        "signature": { "type": "string", "description": "Base64url-encoded Ed25519 signature by the human." }
+      },
+      "additionalProperties": false
+    },
+
+    "HumanHalt": {
+      "type": "object",
+      "required": ["type", "haltedBy", "reason", "resumePolicy", "signature"],
+      "properties": {
+        "type": { "const": "halt" },
+        "haltedBy": { "type": "string", "format": "email" },
+        "reason": { "type": "string" },
+        "affectsConversations": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "resumePolicy": {
+          "type": "string",
+          "enum": ["manual_only", "auto_after_period", "never"]
+        },
+        "signature": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+
+    "EscalationTimeout": {
+      "type": "object",
+      "required": ["type", "status", "originalEscalation", "reason"],
+      "properties": {
+        "type": { "const": "status" },
+        "status": { "const": "escalation_timeout" },
+        "originalEscalation": { "$ref": "#/$defs/MessageId" },
+        "reason": { "type": "string" },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["action"],
+            "properties": {
+              "action": { "type": "string" },
+              "newEstimate": { "type": "string", "format": "date-time" },
+              "message": { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "Reminder": {
+      "type": "object",
+      "required": ["type", "regarding", "message"],
+      "properties": {
+        "type": { "const": "reminder" },
+        "regarding": { "$ref": "#/$defs/MessageId" },
+        "message": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+
+    "HumanApproval": {
+      "type": "object",
+      "required": ["approvedBy", "approvedAt", "signature"],
+      "properties": {
+        "approvedBy": {
+          "type": "string",
+          "format": "email",
+          "description": "Email of the human who approved."
+        },
+        "approvedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the approval was given."
+        },
+        "signature": {
+          "type": "string",
+          "description": "Base64url-encoded Ed25519 signature by the approving human."
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

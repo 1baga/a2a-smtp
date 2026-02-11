@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://a2a-smtp.org/schemas/authority-token.schema.json",
+  "title": "A2A-SMTP Delegation Authority Token",
+  "description": "JSON Schema for delegation authority tokens. Tokens are JWT-like structures (header.payload.signature, base64url-encoded) that define what an agent is authorized to commit to on behalf of a human or organization.",
+
+  "type": "object",
+  "required": ["header", "payload", "signature"],
+
+  "properties": {
+    "header": {
+      "type": "object",
+      "required": ["alg", "typ"],
+      "properties": {
+        "alg": {
+          "type": "string",
+          "const": "ed25519",
+          "description": "Signing algorithm. Must be ed25519."
+        },
+        "typ": {
+          "type": "string",
+          "const": "a2a-authority",
+          "description": "Token type identifier."
+        },
+        "kid": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Key ID of the signing key. Must match a key published by the issuer."
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "payload": {
+      "type": "object",
+      "required": ["iss", "sub", "iat", "exp", "scope"],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "description": "Issuer. Email address or URI of the human or organization granting authority."
+        },
+        "sub": {
+          "type": "string",
+          "description": "Subject. Agent ID (email or URI) that holds this authority. Must match X-A2A-Agent-Id on messages using this token."
+        },
+        "aud": {
+          "type": ["string", "array"],
+          "items": { "type": "string" },
+          "description": "Audience. Optional. If present, restricts which receiving agents will accept this token."
+        },
+        "iat": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Issued At. Unix epoch seconds when the token was created."
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Expiration. Unix epoch seconds after which the token is no longer valid."
+        },
+        "nbf": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Not Before. Unix epoch seconds before which the token is not yet valid. Optional."
+        },
+        "jti": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "JWT ID. Unique identifier for this token. Used for revocation tracking."
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "delegatedBy": {
+          "type": "string",
+          "description": "Email or URI of the human who delegated authority. May differ from iss if the organization issued the token on the human's behalf."
+        },
+        "organizationId": {
+          "type": "string",
+          "description": "Domain or URI of the organization. Used for same-org checks in governance policies."
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "signature": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "description": "Base64url-encoded Ed25519 signature over the canonical JSON of the header and payload."
+    }
+  },
+  "additionalProperties": false,
+
+  "$defs": {
+    "Scope": {
+      "type": "object",
+      "required": ["actions"],
+      "properties": {
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "List of actions the agent is authorized to perform. Action names are domain-specific strings (e.g., 'request_quote', 'approve_purchase')."
+        },
+        "constraints": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ActionConstraints"
+          },
+          "description": "Per-action constraints. Keys are action names from the actions array. Values define limits."
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "ActionConstraints": {
+      "type": "object",
+      "description": "Constraints for a specific action. The shape is action-specific. Common patterns include monetary limits, time limits, and category restrictions.",
+      "additionalProperties": {
+        "type": ["string", "number", "boolean", "array"],
+        "items": { "type": ["string", "number"] }
+      },
+      "examples": [
+        {
+          "maxAmount": 50000,
+          "currency": "USD"
+        },
+        {
+          "minDiscount": 0,
+          "maxDiscount": 0.15
+        },
+        {
+          "allowedCategories": ["hardware", "software"],
+          "requiresApprovalAbove": 10000
+        }
+      ]
+    }
+  }
+}

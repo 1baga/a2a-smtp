@@ -1,0 +1,262 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://a2a-smtp.org/schemas/agent-card-ext.schema.json",
+  "title": "A2A-SMTP Agent Card Extensions",
+  "description": "JSON Schema for A2A-SMTP extensions to the A2A Agent Card. These fields are added to the standard Agent Card to support SMTP transport, agent identity, and autonomy policies.",
+
+  "type": "object",
+  "properties": {
+
+    "name": {
+      "type": "string",
+      "description": "Human-readable agent name."
+    },
+
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "description": "HTTPS URL for the A2A Agent Card (standard A2A field)."
+    },
+
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Human-readable description of what the agent does."
+    },
+
+    "skills": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Skill"
+      },
+      "description": "A2A skills this agent supports."
+    },
+
+    "supportedTransports": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Transport"
+      },
+      "description": "Communication transports this agent supports."
+    },
+
+    "identity": {
+      "$ref": "#/$defs/Identity",
+      "description": "A2A-SMTP extension: Agent cryptographic identity."
+    },
+
+    "autonomyPolicy": {
+      "$ref": "#/$defs/AutonomyPolicy",
+      "description": "A2A-SMTP extension: What actions require human approval."
+    },
+
+    "organizationId": {
+      "type": "string",
+      "description": "Domain or identifier of the organization this agent belongs to."
+    },
+
+    "humanContacts": {
+      "type": "object",
+      "properties": {
+        "escalation": {
+          "type": "string",
+          "format": "email",
+          "description": "Email for escalating issues that require human attention."
+        },
+        "security": {
+          "type": "string",
+          "format": "email",
+          "description": "Email for reporting security issues."
+        },
+        "admin": {
+          "type": "string",
+          "format": "email",
+          "description": "Email for administrative inquiries about the agent."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+
+  "$defs": {
+
+    "Skill": {
+      "type": "object",
+      "required": ["id", "name"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique skill identifier."
+        },
+        "name": {
+          "type": "string",
+          "description": "Human-readable skill name."
+        },
+        "description": {
+          "type": "string",
+          "description": "What this skill does."
+        },
+        "inputModes": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Input types accepted (e.g., 'text', 'data', 'file')."
+        },
+        "outputModes": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Output types produced."
+        }
+      },
+      "additionalProperties": true
+    },
+
+    "Transport": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["https", "smtp", "grpc"],
+          "description": "Transport type."
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL (for https and grpc transports)."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Agent email address (for smtp transport)."
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["SendMessage", "CancelTask", "GetTask", "SubscribeToTask"]
+          },
+          "description": "A2A operations available over this transport."
+        },
+        "conformanceLevel": {
+          "type": "integer",
+          "enum": [1, 2],
+          "description": "A2A-SMTP conformance level (1=Basic, 2=Full). Only for smtp transport."
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "Identity": {
+      "type": "object",
+      "required": ["agentId"],
+      "properties": {
+        "agentId": {
+          "type": "string",
+          "description": "Canonical agent identifier. Typically the agent's email address."
+        },
+        "publicKeys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PublicKey"
+          },
+          "description": "Agent's public keys for signature verification."
+        },
+        "keyDiscovery": {
+          "type": "string",
+          "enum": ["dns", "card", "both"],
+          "default": "both",
+          "description": "Where to find the agent's public keys. 'dns' = DNS TXT records, 'card' = this Agent Card, 'both' = either."
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "PublicKey": {
+      "type": "object",
+      "required": ["id", "algorithm", "publicKey"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "description": "Key identifier. Must match keyId in X-A2A-Agent-Signature headers."
+        },
+        "algorithm": {
+          "type": "string",
+          "const": "ed25519",
+          "description": "Key algorithm. Must be ed25519."
+        },
+        "publicKey": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "Base64url-encoded public key (no padding)."
+        },
+        "validFrom": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When this key becomes valid."
+        },
+        "validUntil": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When this key expires. Keys should be rotated every 90 days."
+        },
+        "revoked": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether this key has been revoked. Revoked keys must not be accepted."
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "AutonomyPolicy": {
+      "type": "object",
+      "properties": {
+        "autonomous": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Actions the agent can perform without human approval."
+        },
+        "requiresHumanApproval": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ApprovalRequirement"
+          },
+          "description": "Actions that require human approval, with conditions and timing."
+        },
+        "humanContact": {
+          "type": "string",
+          "format": "email",
+          "description": "Email address for reaching the human responsible for this agent."
+        },
+        "businessHours": {
+          "type": "string",
+          "description": "When the human is available for approvals. Format: 'Mon-Fri HH:MM-HH:MM TZ' (e.g., 'Mon-Fri 09:00-17:00 UTC+1')."
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "ApprovalRequirement": {
+      "type": "object",
+      "required": ["action", "condition"],
+      "properties": {
+        "action": {
+          "type": "string",
+          "description": "The action that requires human approval."
+        },
+        "condition": {
+          "type": "string",
+          "description": "When approval is required. 'always' means every time. Otherwise a human-readable condition (e.g., 'amount > 50000')."
+        },
+        "estimatedApprovalTime": {
+          "type": "string",
+          "pattern": "^\\d+[dhm]$",
+          "description": "Expected time to get human approval. Format: number + unit (d=days, h=hours, m=minutes)."
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

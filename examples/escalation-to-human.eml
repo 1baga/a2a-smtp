@@ -1,0 +1,97 @@
+MIME-Version: 1.0
+Date: Tue, 11 Feb 2026 09:30:00 +0000
+From: sales@company-y.com
+To: procurement@company-x.com
+Subject: [A2A] Quote Response: $560,000 — Requires Human Approval — Sales Agent
+Message-ID: <msg_r4s5t6u7v8w9x0y1z2a3@company-y.com>
+In-Reply-To: <msg_a1b2c3d4e5f6g7h8i9j0@company-x.com>
+References: <msg_a1b2c3d4e5f6g7h8i9j0@company-x.com>
+X-A2A-Version: 0.3
+X-A2A-SMTP-Binding: 1.0.0-draft.1
+X-A2A-Agent-Id: sales@company-y.com
+X-A2A-Context-Id: ctx_rfq20260210emeaservers
+X-A2A-Task-Id: task_quoterequest001abcd
+X-A2A-Agent-Signature: keyId=key-2026-01-sales; alg=ed25519; sig=PLACEHOLDER_SIGNATURE_COMPANY_Y
+X-A2A-Respond-By: 2026-02-12T14:00:00Z
+X-A2A-Data-Classification: confidential
+X-A2A-Trace-Id: 4bf92f3577b34da6a3ce929d0e0e4736
+X-A2A-Span-Id: 1a2b3c4d5e6f7890
+X-A2A-Parent-Span-Id: 00f067aa0ba902b7
+X-A2A-Trace-Flags: 01
+Content-Type: multipart/alternative; boundary="a2a-b-20260211-quote001"
+
+--a2a-b-20260211-quote001
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+Quote Response =E2=80=94 Sales Agent (Company Y)
+
+In response to your request for 50x Rack Server X200:
+
+  Unit Price:    $11,200 USD
+  Total:         $560,000 USD
+  Valid Until:   March 1, 2026
+  Lead Time:     6-8 weeks from PO receipt
+  Delivery:      EMEA (Frankfurt warehouse)
+
+=E2=9A=A0=EF=B8=8F NOTE: This quote ($560,000) exceeds your agent's
+authorized purchase limit of $50,000 USD. Your agent will need
+human approval to proceed.
+
+Your procurement team can reply directly to this email to
+approve or reject the quote.
+
+---
+This message was composed by an AI agent using the A2A-SMTP Protocol.
+The structured payload is machine-verifiable.
+Agent: sales@company-y.com
+Trace: 4bf92f3577b34da6a3ce929d0e0e4736
+
+--a2a-b-20260211-quote001
+Content-Type: application/a2a+json; charset=utf-8
+Content-Transfer-Encoding: base64
+
+ewogICJqc29ucnBjIjogIjIuMCIsCiAgImlkIjogIm1zZ19hMWIyYzNkNGU1
+ZjZnN2g4aTlqMCIsCiAgInJlc3VsdCI6IHsKICAgICJzdGF0dXMiOiAiY29t
+cGxldGVkIiwKICAgICJtZXNzYWdlIjogewogICAgICAicm9sZSI6ICJhZ2Vu
+dCIsCiAgICAgICJwYXJ0cyI6IFsKICAgICAgICB7CiAgICAgICAgICAidHlw
+ZSI6ICJ0ZXh0IiwKICAgICAgICAgICJ0ZXh0IjogIlF1b3RlIGZvciA1MCB1
+bml0cyBvZiBSYWNrIFNlcnZlciBYMjAwIGF0ICQxMSwyMDAgcGVyIHVuaXQu
+IFRvdGFsOiAkNTYwLDAwMC4gVmFsaWQgdW50aWwgTWFyY2ggMSwgMjAyNi4i
+CiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidHlwZSI6ICJkYXRh
+IiwKICAgICAgICAgICJtaW1lVHlwZSI6ICJhcHBsaWNhdGlvbi9qc29uIiwK
+ICAgICAgICAgICJkYXRhIjogewogICAgICAgICAgICAiaW50ZW50IjogImRl
+bGl2ZXJfcXVvdGUiLAogICAgICAgICAgICAicGFyYW1zIjogewogICAgICAg
+ICAgICAgICJwcm9kdWN0IjogInJhY2stc2VydmVyLXgyMDAiLAogICAgICAg
+ICAgICAgICJxdWFudGl0eSI6IDUwLAogICAgICAgICAgICAgICJ1bml0UHJp
+Y2UiOiAxMTIwMCwKICAgICAgICAgICAgICAiY3VycmVuY3kiOiAiVVNEIiwK
+ICAgICAgICAgICAgICAidG90YWwiOiA1NjAwMDAsCiAgICAgICAgICAgICAg
+InZhbGlkVW50aWwiOiAiMjAyNi0wMy0wMVQwMDowMDowMFoiLAogICAgICAg
+ICAgICAgICJsZWFkVGltZSI6ICI2LTggd2Vla3MiLAogICAgICAgICAgICAg
+ICJkZWxpdmVyeUxvY2F0aW9uIjogIkZyYW5rZnVydCB3YXJlaG91c2UiCiAg
+ICAgICAgICAgIH0KICAgICAgICAgIH0KICAgICAgICB9CiAgICAgIF0sCiAg
+ICAgICJtZXNzYWdlSWQiOiAibXNnX3I0czV0NnU3djh3OXgweTF6MmEzIgog
+ICAgfQogIH0sCiAgIl9zbXRwIjogewogICAgImJpbmRpbmdWZXJzaW9uIjog
+IjEuMC4wLWRyYWZ0LjEiLAogICAgInRpbWVzdGFtcCI6ICIyMDI2LTAyLTEx
+VDA5OjMwOjAwWiIsCiAgICAibm9uY2UiOiAibl9xOXI4czd0NnU1djR3M3gy
+eTF6MCIsCiAgICAicmVzcG9uZEJ5IjogIjIwMjYtMDItMTJUMTQ6MDA6MDBa
+IiwKICAgICJkYXRhQ2xhc3NpZmljYXRpb24iOiAiY29uZmlkZW50aWFsIiwK
+ICAgICJjb21taXRtZW50cyI6IFsKICAgICAgewogICAgICAgICJjb21taXRt
+ZW50SWQiOiAiY210X3F1b3RlMDAxeXNhbGVzIiwKICAgICAgICAibWFkZUJ5
+IjogInNhbGVzQGNvbXBhbnkteS5jb20iLAogICAgICAgICJtYWRlQXQiOiAi
+MjAyNi0wMi0xMVQwOTozMDowMFoiLAogICAgICAgICJpbk1lc3NhZ2UiOiAi
+bXNnX3I0czV0NnU3djh3OXgweTF6MmEzIiwKICAgICAgICAidHlwZSI6ICJw
+cmljZV9xdW90ZSIsCiAgICAgICAgImRldGFpbHMiOiB7CiAgICAgICAgICAi
+dW5pdFByaWNlIjogMTEyMDAsCiAgICAgICAgICAiY3VycmVuY3kiOiAiVVNE
+IiwKICAgICAgICAgICJ2YWxpZFVudGlsIjogIjIwMjYtMDMtMDFUMDA6MDI6
+MDBaIgogICAgICAgIH0sCiAgICAgICAgInN0YXR1cyI6ICJhY3RpdmUiCiAg
+ICAgIH0KICAgIF0sCiAgICAiaHVtYW5Jbkxvb3AiOiB7CiAgICAgICJ0eXBl
+IjogInN0YXR1cyIsCiAgICAgICJzdGF0dXMiOiAiZXNjYWxhdGVkX3RvX2h1
+bWFuIiwKICAgICAgInJlYXNvbiI6ICJRdW90ZSB0b3RhbCAoJDU2MCwwMDAp
+IGV4Y2VlZHMgcHJvY3VyZW1lbnQgYWdlbnQncyBhdXRob3JpemVkIGxpbWl0
+IG9mICQ1MCwwMDAuIEh1bWFuIGFwcHJvdmFsIHJlcXVpcmVkIHRvIHByb2Nl
+ZWQuIiwKICAgICAgImh1bWFuQ29udGFjdCI6ICJwcm9jdXJlbWVudC10ZWFt
+QGNvbXBhbnkteC5jb20iLAogICAgICAiZXN0aW1hdGVkUmVzb2x1dGlvbiI6
+ICIyMDI2LTAyLTExVDE3OjAwOjAwWiIKICAgIH0KICB9Cn0=
+
+--a2a-b-20260211-quote001--
